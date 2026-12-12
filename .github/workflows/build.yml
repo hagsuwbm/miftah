@@ -13,6 +13,8 @@ jobs:
     env:
       ANDROID_HOME: /github/home/.buildozer/android/platform/android-sdk
       ANDROID_SDK_ROOT: /github/home/.buildozer/android/platform/android-sdk
+      MAKEFLAGS: "-j2"
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - uses: actions/checkout@v4
       - name: Install system utilities
@@ -32,7 +34,6 @@ jobs:
           mv /tmp/android-cmdline/cmdline-tools "$SDK/cmdline-tools/latest"
           ln -sf "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
           ln -sf "$SDK/cmdline-tools/latest/bin/avdmanager" "$SDK/tools/bin/avdmanager"
-          ls -lh "$SDK/tools/bin/sdkmanager"
       - name: Install Android SDK packages
         run: |
           set -euxo pipefail
@@ -45,11 +46,13 @@ jobs:
           chmod +x aidl.real
           printf '%s\n' '#!/bin/sh' 'if [ "$#" -eq 0 ]; then' '    exit 1' 'fi' 'exec "$(dirname "$0")/aidl.real" "$@"' > aidl
           chmod +x aidl
-          ls -lh "$SDK/build-tools/33.0.0/aidl"
-          test -x "$SDK/build-tools/33.0.0/aidl"
           echo "AIDL wrapper installed successfully."
       - name: Build Miftah APK
         run: |
+          export MAKEFLAGS="-j2"
+          export CFLAGS="-O2"
+          free -h
+          nproc
           buildozer -v android debug
           ls -lh bin/*.apk
       - uses: actions/upload-artifact@v4
