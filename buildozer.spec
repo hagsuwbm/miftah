@@ -5,7 +5,7 @@ package.domain = org.hashim
 source.dir = .
 source.include_exts = py,png,jpg,jpeg,kv,atlas,txt
 version = 2.1.1
-requirements = python3,kivy==2.3.1,requests,certifi,charset-normalizer,idna,urllib3
+requirements = python3,kivy,pyjnius,android
 orientation = portrait
 fullscreen = 0
 icon.filename = %(source.dir)s/icon.png
