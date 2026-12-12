@@ -77,10 +77,12 @@ jobs:
           python -m pip install Cython==0.29.36
       - name: Clean old dist
         run: |
-          rm -rf .buildozer/android/platform/build-*/dists/*
-          rm -rf .buildozer/android/platform/build-*/distributions/*
-          rm -rf .buildozer/android/platform/build-*/build
+          buildozer distclean || true
           buildozer android clean || true
+          rm -rf .buildozer
+          rm -rf ~/.local/share/python-for-android/dists
+          rm -rf ~/.local/share/python-for-android/builds
+          echo "Clean done - fresh dist will be created"
       - name: Build APK
         run: |
           buildozer -v android debug
