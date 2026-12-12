@@ -75,6 +75,12 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install buildozer==1.5.0
           python -m pip install Cython==0.29.36
+      - name: Clean old dist
+        run: |
+          rm -rf .buildozer/android/platform/build-*/dists/*
+          rm -rf .buildozer/android/platform/build-*/distributions/*
+          rm -rf .buildozer/android/platform/build-*/build
+          buildozer android clean || true
       - name: Build APK
         run: |
           buildozer -v android debug

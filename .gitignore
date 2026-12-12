@@ -1,0 +1,6 @@
+
+__pycache__/
+*.pyc
+last_log.txt
+fix_and_build.sh
+auto_fix.sh
