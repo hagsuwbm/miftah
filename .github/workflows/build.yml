@@ -1,19 +1,37 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - run: |
-          sudo apt update
-          sudo apt install -y build-essential git python3 python3-pip openjdk-17-jdk zlib1g-dev libffi-dev libssl-dev autoconf libtool pkg-config cmake libncurses6 unzip
-          pip install --upgrade buildozer cython==0.29.36
-      - run: buildozer android debug
-      - uses: actions/upload-artifact@v4
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android packages
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-33" "build-tools;35.0.0"
+      - name: Install Buildozer
+        run: |
+          pip install --upgrade pip
+          pip install buildozer cython==0.29.36
+      - name: Build APK
+        run: buildozer android debug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          name: apk
+          name: Miftah-APK
           path: bin/*.apk
+          if-no-files-found: error

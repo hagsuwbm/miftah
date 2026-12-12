@@ -15,3 +15,6 @@ android.permissions = INTERNET,ACCESS_NETWORK_STATE,ACCESS_WIFI_STATE,WRITE_EXTE
 log_level = 2
 warn_on_root = 1
 icon.filename = icon.png
+android.api = 33
+android.ndk = 25b
+android.skip_update = True
