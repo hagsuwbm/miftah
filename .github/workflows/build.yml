@@ -12,7 +12,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Android SDK packages
         run: |
-          set -euxo pipefail
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK/cmdline-tools"
           cd "$SDK/cmdline-tools"
@@ -24,11 +23,8 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses || true
           "$SDKMANAGER" --sdk_root="$SDK" --install "build-tools;33.0.0" "platform-tools" "platforms;android-33"
           ls -lh "$SDK/build-tools/33.0.0/aidl"
-          chmod +x "$SDK/build-tools/33.0.0/aidl"
-          "$SDK/build-tools/33.0.0/aidl" --version
       - name: Build Miftah APK
-        run: |
-          buildozer -v android debug
+        run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
         with:
           name: miftah-apk
