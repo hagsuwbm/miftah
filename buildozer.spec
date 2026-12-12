@@ -10,12 +10,12 @@ orientation = portrait
 fullscreen = 0
 icon.filename = %(source.dir)s/icon.png
 android.permissions = INTERNET,ACCESS_NETWORK_STATE
-android.api = 35
-android.minapi = 23
-android.ndk = 28c
-android.ndk_api = 23
+android.api = 33
+android.minapi = 24
+android.ndk = 25b
+android.ndk_api = 24
 android.archs = arm64-v8a
-android.skip_update = True
+android.skip_update = False
 android.accept_sdk_license = True
 p4a.bootstrap = sdl2
 [buildozer]
