@@ -15,7 +15,7 @@ android.minapi = 23
 android.ndk = 28c
 android.ndk_api = 23
 android.archs = arm64-v8a
-android.skip_update = True
+android.skip_update = False
 android.accept_sdk_license = True
 p4a.bootstrap = sdl2
 [buildozer]

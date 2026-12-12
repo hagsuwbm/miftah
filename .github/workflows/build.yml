@@ -83,6 +83,11 @@ jobs:
           rm -rf ~/.local/share/python-for-android/dists
           rm -rf ~/.local/share/python-for-android/builds
           echo "Clean done - fresh dist will be created"
+      - name: Install Build-Tools for Buildozer
+        run: |
+          mkdir -p ~/.buildozer/android/platform/android-sdk/build-tools
+          echo "y" | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;35.0.0" "platform-tools" || echo "y" | sdkmanager "build-tools;35.0.0" || true
+          ls ~/.buildozer/android/platform/android-sdk/build-tools/ || ls $ANDROID_HOME/build-tools/ || true
       - name: Build APK
         run: |
           buildozer -v android debug
