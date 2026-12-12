@@ -60,13 +60,13 @@ jobs:
           set +e
           yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses
           set -e
-          "$SDKMANAGER" --sdk_root="$SDK" --install "platform-tools" "platforms;android-33" "build-tools;35.0.0" "ndk;28.2.13676358"
+          "$SDKMANAGER" --sdk_root="$SDK" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358"
       - name: Verify SDK and Build Tools
         run: |
           SDK="/usr/local/lib/android/sdk"
           test -x "$SDK/tools/bin/sdkmanager"
           test -x "$SDK/build-tools/35.0.0/aidl"
-          test -d "$SDK/platforms/android-33"
+          test -d "$SDK/platforms/android-35"
           test -d "$SDK/ndk/28.2.13676358"
           java -version
           python --version
@@ -78,6 +78,13 @@ jobs:
       - name: Build APK
         run: |
           buildozer -v android debug
+      - name: Verify APK
+        run: |
+          APK=$(find bin -name "*.apk" | head -n 1)
+          echo "Checking APK: $APK"
+          test -s "$APK"
+          unzip -t "$APK"
+          $ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose --print-certs "$APK"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
