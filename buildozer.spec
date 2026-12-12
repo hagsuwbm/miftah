@@ -5,7 +5,7 @@ package.domain = org.hashim
 source.dir = .
 source.include_exts = py,png,jpg,jpeg,kv,atlas,txt
 version = 2.1.1
-requirements = python3,kivy,pyjnius,android
+requirements = python3,kivy
 orientation = portrait
 fullscreen = 0
 icon.filename = %(source.dir)s/icon.png
@@ -15,7 +15,7 @@ android.minapi = 23
 android.ndk = 28c
 android.ndk_api = 23
 android.archs = arm64-v8a
-android.skip_update = False
+android.skip_update = True
 android.accept_sdk_license = True
 p4a.bootstrap = sdl2
 [buildozer]
