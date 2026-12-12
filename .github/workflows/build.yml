@@ -40,9 +40,14 @@ jobs:
           SDKMANAGER="$SDK/tools/bin/sdkmanager"
           yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses || true
           "$SDKMANAGER" --sdk_root="$SDK" --install "build-tools;33.0.0" "platforms;android-33" "platform-tools"
+          cd "$SDK/build-tools/33.0.0"
+          mv aidl aidl.real
+          chmod +x aidl.real
+          printf '%s\n' '#!/bin/sh' 'if [ "$#" -eq 0 ]; then' '    exit 1' 'fi' 'exec "$(dirname "$0")/aidl.real" "$@"' > aidl
+          chmod +x aidl
           ls -lh "$SDK/build-tools/33.0.0/aidl"
           test -x "$SDK/build-tools/33.0.0/aidl"
-          echo "AIDL OK"
+          echo "AIDL wrapper installed successfully."
       - name: Build Miftah APK
         run: |
           buildozer -v android debug
@@ -50,5 +55,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: miftah-debug
-          path: bin/*.apk
+          path: bin/miftah-debug.apk
           if-no-files-found: error
