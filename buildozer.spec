@@ -14,9 +14,11 @@ android.api = 33
 android.minapi = 21
 android.ndk = 28c
 android.archs = arm64-v8a
+android.sdk_path = /usr/local/lib/android/sdk
+android.skip_update = True
+android.accept_sdk_license = True
+android.build_tools_version = 35.0.0
 p4a.bootstrap = sdl2
 [buildozer]
 log_level = 2
 warn_on_root = 1
-android.accept_sdk_license = True
-android.build_tools_version = 35.0.0
