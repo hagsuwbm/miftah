@@ -18,7 +18,7 @@ android.sdk_path = /usr/local/lib/android/sdk
 android.ndk_path = /usr/local/lib/android/sdk/ndk/25.1.8937393
 android.skip_update = True
 android.accept_sdk_license = True
-android.arch = arm64-v8a
+android.archs = arm64-v8a
 android.allow_backup = False
 p4a.bootstrap = sdl2
 [buildozer]
