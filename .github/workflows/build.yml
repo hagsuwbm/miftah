@@ -8,55 +8,20 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    container:
-      image: kivy/buildozer:latest
-    env:
-      ANDROID_HOME: /github/home/.buildozer/android/platform/android-sdk
-      ANDROID_SDK_ROOT: /github/home/.buildozer/android/platform/android-sdk
-      MAKEFLAGS: "-j2"
-      PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - uses: actions/checkout@v4
-      - name: Install system utilities
-        run: |
-          apt-get update
-          apt-get install -y wget curl unzip zip git file
-      - name: Install Android SDK command line tools
-        run: |
-          set -euxo pipefail
-          SDK="$ANDROID_HOME"
-          mkdir -p "$SDK/cmdline-tools" "$SDK/tools/bin"
-          cd /tmp
-          curl -fL --retry 5 -o commandlinetools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          mkdir -p /tmp/android-cmdline
-          unzip -q commandlinetools.zip -d /tmp/android-cmdline
-          rm -rf "$SDK/cmdline-tools/latest"
-          mv /tmp/android-cmdline/cmdline-tools "$SDK/cmdline-tools/latest"
-          ln -sf "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
-          ln -sf "$SDK/cmdline-tools/latest/bin/avdmanager" "$SDK/tools/bin/avdmanager"
-      - name: Install Android SDK packages
-        run: |
-          set -euxo pipefail
-          SDK="$ANDROID_HOME"
-          SDKMANAGER="$SDK/tools/bin/sdkmanager"
-          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses || true
-          "$SDKMANAGER" --sdk_root="$SDK" --install "build-tools;33.0.0" "platforms;android-33" "platform-tools"
-          cd "$SDK/build-tools/33.0.0"
-          mv aidl aidl.real
-          chmod +x aidl.real
-          printf '%s\n' '#!/bin/sh' 'if [ "$#" -eq 0 ]; then' '    exit 1' 'fi' 'exec "$(dirname "$0")/aidl.real" "$@"' > aidl
-          chmod +x aidl
-          echo "AIDL wrapper installed successfully."
-      - name: Build Miftah APK
-        run: |
-          export MAKEFLAGS="-j2"
-          export CFLAGS="-O2"
-          free -h
-          nproc
-          buildozer -v android debug
-          ls -lh bin/*.apk
+      - uses: actions/cache@v4
+        with:
+          path: .buildozer
+          key: buildozer-${{ hashFiles('buildozer.spec') }}-v2
+          restore-keys: buildozer-
+      - name: Build APK
+        uses: digreatbrian/buildozer-action@v2
+        with:
+          buildozer_version: stable
+          command: buildozer android debug
       - uses: actions/upload-artifact@v4
         with:
           name: miftah-debug
-          path: bin/miftah-debug.apk
+          path: bin/*.apk
           if-no-files-found: error
