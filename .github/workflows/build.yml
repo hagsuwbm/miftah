@@ -8,6 +8,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-22.04
+      env:
+        ANDROIDSDK: /home/runner/.buildozer/android/platform/android-sdk
+        ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
+        ANDROID_SDK_ROOT: /home/runner/.buildozer/android/platform/android-sdk
     timeout-minutes: 60
     steps:
       - name: Checkout
