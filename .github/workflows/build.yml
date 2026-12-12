@@ -32,17 +32,17 @@ jobs:
           mv /tmp/android-cmdline/cmdline-tools "$SDK/cmdline-tools/latest"
           ln -sf "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
           ln -sf "$SDK/cmdline-tools/latest/bin/avdmanager" "$SDK/tools/bin/avdmanager"
-          test -x "$SDK/tools/bin/sdkmanager"
-          ls -lah "$SDK/tools/bin/sdkmanager"
+          ls -lh "$SDK/tools/bin/sdkmanager"
       - name: Install Android SDK packages
         run: |
           set -euxo pipefail
           SDK="$ANDROID_HOME"
           SDKMANAGER="$SDK/tools/bin/sdkmanager"
           yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses || true
-          "$SDKMANAGER" --sdk_root="$SDK" --install "platform-tools" "platforms;android-33" "build-tools;33.0.0"
-          ls -lah "$SDK/build-tools/33.0.0/aidl"
-          "$SDK/build-tools/33.0.0/aidl" --version
+          "$SDKMANAGER" --sdk_root="$SDK" --install "build-tools;33.0.0" "platforms;android-33" "platform-tools"
+          ls -lh "$SDK/build-tools/33.0.0/aidl"
+          test -x "$SDK/build-tools/33.0.0/aidl"
+          echo "AIDL OK"
       - name: Build Miftah APK
         run: |
           buildozer -v android debug
@@ -51,3 +51,4 @@ jobs:
         with:
           name: miftah-debug
           path: bin/*.apk
+          if-no-files-found: error
