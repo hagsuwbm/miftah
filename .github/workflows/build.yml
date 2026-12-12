@@ -3,29 +3,51 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-22.04
     container:
       image: kivy/buildozer:latest
+    env:
+      ANDROID_HOME: /github/home/.buildozer/android/platform/android-sdk
+      ANDROID_SDK_ROOT: /github/home/.buildozer/android/platform/android-sdk
     steps:
       - uses: actions/checkout@v4
+      - name: Install system utilities
+        run: |
+          apt-get update
+          apt-get install -y wget curl unzip zip git file
+      - name: Install Android SDK command line tools
+        run: |
+          set -euxo pipefail
+          SDK="$ANDROID_HOME"
+          mkdir -p "$SDK/cmdline-tools" "$SDK/tools/bin"
+          cd /tmp
+          curl -fL --retry 5 -o commandlinetools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          mkdir -p /tmp/android-cmdline
+          unzip -q commandlinetools.zip -d /tmp/android-cmdline
+          rm -rf "$SDK/cmdline-tools/latest"
+          mv /tmp/android-cmdline/cmdline-tools "$SDK/cmdline-tools/latest"
+          ln -sf "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
+          ln -sf "$SDK/cmdline-tools/latest/bin/avdmanager" "$SDK/tools/bin/avdmanager"
+          test -x "$SDK/tools/bin/sdkmanager"
+          ls -lah "$SDK/tools/bin/sdkmanager"
       - name: Install Android SDK packages
         run: |
-          SDK="$HOME/.buildozer/android/platform/android-sdk"
-          mkdir -p "$SDK/cmdline-tools"
-          cd "$SDK/cmdline-tools"
-          apt-get update && apt-get install -y curl unzip || true
-          curl -L -o commandlinetools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          unzip -q -o commandlinetools.zip
-          mv cmdline-tools latest || true
-          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          set -euxo pipefail
+          SDK="$ANDROID_HOME"
+          SDKMANAGER="$SDK/tools/bin/sdkmanager"
           yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses || true
-          "$SDKMANAGER" --sdk_root="$SDK" --install "build-tools;33.0.0" "platform-tools" "platforms;android-33"
-          ls -lh "$SDK/build-tools/33.0.0/aidl"
+          "$SDKMANAGER" --sdk_root="$SDK" --install "platform-tools" "platforms;android-33" "build-tools;33.0.0"
+          ls -lah "$SDK/build-tools/33.0.0/aidl"
+          "$SDK/build-tools/33.0.0/aidl" --version
       - name: Build Miftah APK
-        run: buildozer -v android debug
+        run: |
+          buildozer -v android debug
+          ls -lh bin/*.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: miftah-apk
+          name: miftah-debug
           path: bin/*.apk
